@@ -1,0 +1,4 @@
+backend/mvnw text eol=lf
+simulator/mvnw text eol=lf
+backend/mvnw.cmd text eol=crlf
+simulator/mvnw.cmd text eol=crlf
