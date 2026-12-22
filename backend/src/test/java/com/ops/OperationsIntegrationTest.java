@@ -166,4 +166,29 @@ class OperationsIntegrationTest {
             assertThat(stream).contains("event:NEW_EVENT").contains("stream-test");
         } finally { result.getRequest().getAsyncContext().complete(); }
     }
+
+    @Test void showcaseCreatesOneIncidentAndIsSafeToRepeat() throws Exception {
+        mvc.perform(post("/api/v1/demo/run-showcase"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.normal.acceptedCount").value(2))
+            .andExpect(jsonPath("$.duplicate.duplicateCount").value(1))
+            .andExpect(jsonPath("$.spike.acceptedCount").value(3));
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        List<Incident> matches = List.of();
+        while (System.nanoTime() < deadline) {
+            matches = incidents.findAll().stream()
+                .filter(i -> "sensor-blr-01".equals(i.getDeviceId())
+                    && "High Temperature Alert".equals(i.getRuleName()))
+                .toList();
+            if (matches.size() == 1 && matches.get(0).getOccurrenceCount() == 3) break;
+            Thread.sleep(50);
+        }
+        assertThat(matches).hasSize(1);
+        assertThat(matches.get(0).getStatus()).isEqualTo(IncidentStatus.OPEN);
+        assertThat(matches.get(0).getOccurrenceCount()).isEqualTo(3);
+        mvc.perform(post("/api/v1/demo/run-showcase"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.normal.duplicateCount").value(2))
+            .andExpect(jsonPath("$.spike.duplicateCount").value(3));
+    }
 }

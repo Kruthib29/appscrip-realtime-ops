@@ -132,3 +132,10 @@ cd simulator
 - [Deployment guide](docs/DEPLOYMENT.md)
 
 The H2 console uses JDBC URL `jdbc:h2:mem:opsdb`, user `sa`, and an empty password for the default profile.
+
+
+## Cloud showcase
+
+Deploy `backend/` as a free Render Docker web service and `frontend/` as a Vite project on Vercel. Set `VITE_API_BASE_URL` in Vercel to the Render HTTPS URL and rebuild. Select **Run Live Demo** in the dashboard to generate sample telemetry and an incident.
+
+See the [deployment guide](docs/DEPLOYMENT.md#free-cloud-showcase-on-render-and-vercel) for exact steps and free-tier limitations.

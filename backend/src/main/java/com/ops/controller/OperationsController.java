@@ -17,12 +17,16 @@ public class OperationsController {
     private final RuleRepository rules;
     private final RuleEvaluationLogRepository logs;
     private final DashboardService dashboard;
+    private final DemoShowcaseService demo;
     private final OperationsManagementService management;
     public OperationsController(DeviceRepository devices, IncidentRepository incidents,
             RuleRepository rules, RuleEvaluationLogRepository logs, DashboardService dashboard,
-            OperationsManagementService management) {
+            OperationsManagementService management, DemoShowcaseService demo) {
         this.devices = devices; this.incidents = incidents; this.rules = rules; this.logs = logs;
-        this.dashboard = dashboard; this.management = management;
+        this.dashboard = dashboard; this.management = management; this.demo = demo;
+    }
+    @PostMapping("/demo/run-showcase") public DemoShowcaseService.ShowcaseResult runShowcase() {
+        return demo.run();
     }
     @GetMapping("/devices") public Page<Device> devices(Pageable page) { return devices.findAll(page); }
     @GetMapping("/incidents") public Page<Incident> incidents(Pageable page) { return incidents.findAll(page); }

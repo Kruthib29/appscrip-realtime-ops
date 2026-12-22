@@ -14,7 +14,7 @@ const stats = [
   { key: 'totalEvents', label: 'Total Events', icon: 'events', color: 'stat-purple', hint: 'Ingested telemetry' }
 ]
 
-function Header({ connected }) {
+function Header({ connected, busy, onDemo }) {
   return <header className="topbar">
     <div className="topbar-inner">
       <div className="flex min-w-0 items-center gap-3">
@@ -24,9 +24,12 @@ function Header({ connected }) {
           <h1 className="brand-title">Real-Time Fleet Operations Platform</h1>
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="button-primary" disabled={busy} onClick={onDemo}><Icon name="send" size={16} />Run Live Demo</button>
       <span role="status" className={`connection ${connected ? 'connection-live' : 'connection-wait'}`}>
         <span className="status-dot" />{connected ? 'LIVE (SSE Connected)' : 'RECONNECTING...'}
       </span>
+      </div>
     </div>
   </header>
 }
@@ -85,18 +88,13 @@ export default function App() {
     }, next ? 'Simulated notification outage enabled.' : 'Simulated notification outage disabled.')
   }
 
-  function sendSample() {
-    const event = {
-      eventId: globalThis.crypto?.randomUUID?.() || `sample-${Date.now()}`,
-      deviceId: 'fleet-demo-01', eventType: 'READING',
-      deviceTimestamp: new Date().toISOString(), payload: { temperature: 92 }
-    }
-    runAction(() => api('/api/v1/events/batch', { method: 'POST', body: JSON.stringify([event]) }),
-      'Sample temperature event sent.')
+  function runDemo() {
+    runAction(() => api('/api/v1/demo/run-showcase', { method: 'POST' }),
+      'Live demo submitted. The dashboard will update as readings are evaluated.')
   }
 
   return <div className="app-shell">
-    <Header connected={connected} />
+    <Header connected={connected} busy={busy} onDemo={runDemo} />
     <main className="main-content">
       <div className="overview-heading">
         <div>
@@ -105,7 +103,6 @@ export default function App() {
           <p className="overview-description">Monitor fleet health, incoming telemetry and operational alerts.</p>
         </div>
         <div className="admin-actions">
-          <button className="button-secondary" disabled={busy} onClick={sendSample}><Icon name="send" size={16} />Send sample event</button>
           <button className={`button-secondary ${outage ? 'outage-active' : ''}`} disabled={busy}
             aria-pressed={outage} onClick={toggleOutage}><Icon name="bell" size={16} />Simulate Notification Outage</button>
         </div>
